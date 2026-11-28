@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/project.dart';
+import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/utils/validators.dart';
@@ -64,7 +65,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    // Route guard: belum login -> diarahkan ke LoginScreen.
+    // Route guard, jika belum login diarahkan ke LoginScreen.
     final loggedIn = await ensureLoggedIn(context);
     if (!mounted || !loggedIn) return;
 
@@ -115,7 +116,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
   void _showSuccessDialog(Project project) {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           title: const Text('Proyek berhasil ditambahkan!'),
           content: SingleChildScrollView(
@@ -131,10 +132,23 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
           ),
           actions: [
             TextButton(
-              child: const Text('OK'),
+              child: const Text('Tambah Lagi'),
               onPressed: () {
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
                 _clearForm();
+              },
+            ),
+            TextButton(
+              child: const Text('Lihat Daftar'),
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                // Daftar dibuka baru, jadi data terbaru langsung dimuat.
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ProjectListScreen(),
+                  ),
+                );
               },
             ),
           ],
