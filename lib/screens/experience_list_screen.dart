@@ -6,7 +6,7 @@ import 'package:myportofolio_mobile/utils/date_utils.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
 
-/// Daftar experience dari backend Django (tanpa login).
+/// Daftar experience dari backend Django (tanpa perlu login).
 class ExperienceListScreen extends StatefulWidget {
   const ExperienceListScreen({super.key});
 
@@ -20,7 +20,8 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
   @override
   void initState() {
     super.initState();
-    // Future dibuat di initState (bukan di build) supaya tidak request ulang setiap widget dibangun ulang.
+    // Future dibuat di initState (bukan di build) supaya tidak request ulang
+    // setiap widget dibangun ulang.
     _experiencesFuture = context.read<ApiClient>().getExperiences();
   }
 
@@ -32,7 +33,7 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
     await future;
   }
 
-  /// Pesan error (tidak menampilkan body dari server).
+  /// Pesan error yang ramah (tidak menampilkan body mentah dari server).
   String _friendlyError(Object error) {
     if (error is ApiException) {
       return 'Server mengembalikan error (kode ${error.statusCode}).';
@@ -44,7 +45,7 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Experience'),
+        title: const Text('Lihat Experience'),
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
       ),
@@ -81,7 +82,7 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
 
           final experiences = snapshot.data ?? const <Experience>[];
 
-          // Ketika daftar kosong, tetap bisa tarik untuk refresh.
+          // Daftar kosong: tetap bisa tarik untuk refresh.
           if (experiences.isEmpty) {
             return RefreshIndicator(
               onRefresh: _reload,
@@ -131,17 +132,25 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
                       ],
                     ),
                     isThreeLine: true,
+                    // Tanda bintang untuk experience unggulan (is_featured).
                     trailing: experience.isFeatured
-                      ? const Icon(Icons.star, color: Colors.amber)
-                      : null,
-                    onTap: () {
-                      Navigator.push(
+                        ? const Icon(Icons.star, color: Colors.amber)
+                        : null,
+                    onTap: () async {
+                      final deleted = await Navigator.push<bool>(
                         context,
                         MaterialPageRoute(
                           builder: (_) =>
                               ExperienceDetailScreen(experience: experience),
                         ),
                       );
+                      // Layar detail mengirim true jika data dihapus.
+                      if (deleted == true && mounted) {
+                        setState(() {
+                          _experiencesFuture =
+                              context.read<ApiClient>().getExperiences();
+                        });
+                      }
                     },
                   ),
                 );

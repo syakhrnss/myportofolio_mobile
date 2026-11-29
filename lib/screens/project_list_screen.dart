@@ -5,6 +5,7 @@ import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
 
+/// Daftar proyek yang diambil dari backend Django (tanpa perlu login).
 class ProjectListScreen extends StatefulWidget {
   const ProjectListScreen({super.key});
 
@@ -18,6 +19,8 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
   @override
   void initState() {
     super.initState();
+    // Future dibuat di initState (bukan di build) supaya tidak request ulang
+    // setiap widget dibangun ulang.
     _projectsFuture = context.read<ApiClient>().getProjects();
   }
 
@@ -29,10 +32,22 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
     await future;
   }
 
+  /// Pesan error (tidak menampilkan body mentah dari server).
+  String _friendlyError(Object error) {
+    if (error is ApiException) {
+      return 'Server mengembalikan error (kode ${error.statusCode}).';
+    }
+    return 'Tidak bisa terhubung ke server. Pastikan Django berjalan.';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Projects')),
+      appBar: AppBar(
+        title: const Text('Lihat Proyek'),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Colors.white,
+      ),
       drawer: const LeftDrawer(),
       body: FutureBuilder<List<Project>>(
         future: _projectsFuture,
@@ -40,7 +55,6 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-
           if (snapshot.hasError) {
             return Center(
               child: Padding(
@@ -49,14 +63,14 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Failed to load projects: ${snapshot.error}',
+                      'Gagal memuat proyek. ${_friendlyError(snapshot.error!)}',
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
                       onPressed: _reload,
                       icon: const Icon(Icons.refresh),
-                      label: const Text('Retry'),
+                      label: const Text('Coba lagi'),
                     ),
                   ],
                 ),
@@ -65,6 +79,8 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
           }
 
           final projects = snapshot.data ?? const <Project>[];
+
+          // Daftar kosong: tetap bisa tarik untuk refresh.
           if (projects.isEmpty) {
             return RefreshIndicator(
               onRefresh: _reload,
@@ -108,13 +124,21 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                       ],
                     ),
                     isThreeLine: true,
-                    onTap: () {
-                      Navigator.push(
+                    onTap: () async {
+                      final deleted = await Navigator.push<bool>(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => ProjectDetailScreen(project: project),
+                          builder: (_) =>
+                              ProjectDetailScreen(project: project),
                         ),
                       );
+                      // Layar detail mengirim true jika data dihapus.
+                      if (deleted == true && mounted) {
+                        setState(() {
+                          _projectsFuture =
+                              context.read<ApiClient>().getProjects();
+                        });
+                      }
                     },
                   ),
                 );

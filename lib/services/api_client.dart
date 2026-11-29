@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
-import 'package:myportofolio_mobile/models/project.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
+import 'package:myportofolio_mobile/models/project.dart';
 
 /// Dilempar saat API mengembalikan status selain 2xx.
 class ApiException implements Exception {
@@ -19,7 +19,7 @@ class ApiException implements Exception {
 /// Klien HTTP untuk backend Django REST Framework MyPortfolio.
 class ApiClient {
   ApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
-    : _client = client ?? http.Client();
+      : _client = client ?? http.Client();
 
   final http.Client _client;
   final String baseUrl;
@@ -57,6 +57,18 @@ class ApiClient {
     return Project.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
   }
 
+  /// DELETE proyek (butuh token, hanya owner). Server membalas 204.
+  Future<void> deleteProject(String id, {required String token}) async {
+    final response = await _client.delete(
+      _uri('/api/v1/projects/$id/'),
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': 'Token $token',
+      },
+    );
+    _ensureSuccess(response);
+  }
+
   /// GET semua experience (publik, tanpa login).
   Future<List<Experience>> getExperiences() async {
     final response = await _client.get(
@@ -90,6 +102,19 @@ class ApiClient {
     );
   }
 
+  /// DELETE experience (butuh token, hanya owner). Server return 204.
+  Future<void> deleteExperience(String id, {required String token}) async {
+    final response = await _client.delete(
+      _uri('/api/v1/experience/$id/'),
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': 'Token $token',
+      },
+    );
+    _ensureSuccess(response);
+  }
+
+  /// Tukar username + password menjadi token.
   Future<String> obtainToken(String username, String password) async {
     final response = await _client.post(
       _uri('/api/v1/auth/token/'),
@@ -104,10 +129,14 @@ class ApiClient {
     return decoded['token'] as String;
   }
 
+  /// Cabut token saat ini di server.
   Future<void> logout({required String token}) async {
     final response = await _client.post(
       _uri('/api/v1/auth/logout/'),
-      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': 'Token $token',
+      },
     );
     _ensureSuccess(response);
   }
