@@ -145,9 +145,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                 // Daftar dibuka baru, jadi data terbaru langsung dimuat.
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const ProjectListScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const ProjectListScreen()),
                 );
               },
             ),

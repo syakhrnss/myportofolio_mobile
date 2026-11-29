@@ -117,7 +117,9 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('${experience.role} · ${experience.categoryDisplay}'),
+                        Text(
+                          '${experience.role} · ${experience.categoryDisplay}',
+                        ),
                         Text(
                           formatDateRange(
                             experience.startedAt,
@@ -147,8 +149,9 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
                       // Layar detail mengirim true jika data dihapus.
                       if (deleted == true && mounted) {
                         setState(() {
-                          _experiencesFuture =
-                              context.read<ApiClient>().getExperiences();
+                          _experiencesFuture = context
+                              .read<ApiClient>()
+                              .getExperiences();
                         });
                       }
                     },

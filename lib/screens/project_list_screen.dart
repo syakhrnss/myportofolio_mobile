@@ -128,15 +128,15 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                       final deleted = await Navigator.push<bool>(
                         context,
                         MaterialPageRoute(
-                          builder: (_) =>
-                              ProjectDetailScreen(project: project),
+                          builder: (_) => ProjectDetailScreen(project: project),
                         ),
                       );
                       // Layar detail mengirim true jika data dihapus.
                       if (deleted == true && mounted) {
                         setState(() {
-                          _projectsFuture =
-                              context.read<ApiClient>().getProjects();
+                          _projectsFuture = context
+                              .read<ApiClient>()
+                              .getProjects();
                         });
                       }
                     },

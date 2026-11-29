@@ -97,10 +97,7 @@ class ProjectDetailScreen extends StatelessWidget {
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Text(
-              project.subtitle,
-              style: const TextStyle(fontSize: 16),
-            ),
+            Text(project.subtitle, style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 16),
             const Text(
               'Deskripsi',
