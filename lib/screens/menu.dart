@@ -18,19 +18,12 @@ class MyHomePage extends StatelessWidget {
   /// Daftar menu aksi. Warna disimpan di model sehingga [ItemCard]
   /// tidak perlu logika pewarnaan sendiri.
   static const List<ItemHomepage> items = [
+    // Data proyek diambil dari API Django (ProjectListScreen).
     ItemHomepage("Lihat Proyek", Icons.folder, Colors.blue),
     ItemHomepage("Tambah Proyek", Icons.add_circle, Colors.green),
-    ItemHomepage(
-      "Lihat Experience",
-      Icons.work,
-      Colors.orange,
-      entries: [
-        PortfolioEntry(
-          "Staff of Data Science Academy",
-          "Invited and coordinated with mentors and guest speakers to support the execution of bootcamp sessions.",
-        ),
-      ],
-    ),
+    // Data experience diambil dari API Django (ExperienceListScreen).
+    ItemHomepage("Lihat Experience", Icons.work, Colors.orange),
+    ItemHomepage("Tambah Experience", Icons.add_business, Colors.deepOrange),
     ItemHomepage(
       "Lihat Education",
       Icons.school,

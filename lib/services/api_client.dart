@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 
 /// Dilempar saat API mengembalikan status selain 2xx.
@@ -38,6 +39,7 @@ class ApiClient {
         .toList();
   }
 
+  /// POST proyek baru (butuh token, hanya superuser).
   Future<Project> createProject(
     Project project, {
     required String token,
@@ -55,6 +57,58 @@ class ApiClient {
     return Project.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
   }
 
+  /// DELETE proyek (butuh token, hanya owner). Server membalas 204.
+  Future<void> deleteProject(String id, {required String token}) async {
+    final response = await _client.delete(
+      _uri('/api/v1/projects/$id/'),
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
+    );
+    _ensureSuccess(response);
+  }
+
+  /// GET semua experience (publik, tanpa login).
+  Future<List<Experience>> getExperiences() async {
+    final response = await _client.get(
+      _uri('/api/v1/experience/'),
+      headers: const {'Accept': 'application/json'},
+    );
+    _ensureSuccess(response);
+    final decoded = jsonDecode(response.body) as List<dynamic>;
+    return decoded
+        .map((item) => Experience.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// POST experience baru (butuh token).
+  Future<Experience> createExperience(
+    Experience experience, {
+    required String token,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/experience/'),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(experience.toJson()),
+    );
+    _ensureSuccess(response);
+    return Experience.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
+  }
+
+  /// DELETE experience (butuh token, hanya owner). Server return 204.
+  Future<void> deleteExperience(String id, {required String token}) async {
+    final response = await _client.delete(
+      _uri('/api/v1/experience/$id/'),
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
+    );
+    _ensureSuccess(response);
+  }
+
+  /// Tukar username + password menjadi token.
   Future<String> obtainToken(String username, String password) async {
     final response = await _client.post(
       _uri('/api/v1/auth/token/'),
@@ -69,6 +123,7 @@ class ApiClient {
     return decoded['token'] as String;
   }
 
+  /// Cabut token saat ini di server.
   Future<void> logout({required String token}) async {
     final response = await _client.post(
       _uri('/api/v1/auth/logout/'),
