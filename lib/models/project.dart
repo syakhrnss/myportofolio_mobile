@@ -7,7 +7,7 @@ part 'project.g.dart';
 /// Field mengikuti ProjectSerializer di backend: id, title, subtitle,
 /// image, description. Field lain dari API (star_count dan sebagainya)
 /// diabaikan.
-@JsonSerializable()
+@JsonSerializable(fieldRename: FieldRename.snake)
 class Project {
   const Project({
     this.id,

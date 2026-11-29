@@ -70,7 +70,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                     ElevatedButton.icon(
                       onPressed: _reload,
                       icon: const Icon(Icons.refresh),
-                      label: const Text('Coba lagi'),
+                      label: const Text('Retry'),
                     ),
                   ],
                 ),
