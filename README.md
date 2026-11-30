@@ -1,3 +1,5 @@
+[![CI](https://github.com/syakhrnss/myportofolio_mobile/actions/workflows/main.yaml/badge.svg?branch=main)](https://github.com/syakhrnss/myportofolio_mobile/actions/workflows/main.yaml)
+
 # MyPortfolio Mobile - Arsya Khairunissa Budiman
 
 | Information | Details |
